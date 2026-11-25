@@ -13,7 +13,7 @@
 
 return [
 
-    'base_url' => env('HRM_BASE_URL', 'https://hrm.peoplesitsolution.com'),
+    'base_url' => env('HRM_BASE_URL', 'https://bhrm.pphl.online'),
 
     'token' => env('HRM_API_TOKEN', ''),
 
