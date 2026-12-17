@@ -16,6 +16,7 @@ use App\Http\Controllers\WeightTransactionController;
 use App\Http\Controllers\WebAuthController;
 use App\Http\Controllers\PrintController;
 use App\Http\Controllers\DashboardTableController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\WVendorController;
 use App\Http\Controllers\WCustomerController;
 use App\Http\Controllers\WMaterialController;
@@ -32,12 +33,11 @@ Route::get('/', function () {
 });
 // Protected Routes
 Route::middleware('web.jwt')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Data table page
     Route::get('/dashboard-table', [DashboardTableController::class, 'index'])->name('dashboard-table');
+    Route::get('/dashboard-table/print-data', [DashboardTableController::class, 'printData'])->name('dashboard-table.print-data');
 
 // weight_transactions
 Route::get('/weight_transactions', [WeightTransactionController::class, 'index'])
@@ -46,6 +46,8 @@ Route::get('/weight_transactions', [WeightTransactionController::class, 'index']
 // JSON for DataTable
 Route::get('/weight_transactions/datatable', [WeightTransactionController::class, 'datatable'])
     ->name('weight_transactions.datatable');
+Route::get('/weight_transactions/print-data', [WeightTransactionController::class, 'printData'])
+    ->name('weight_transactions.print_data');
 
 
 Route::get('/weight-transactions/filter-options', [WeightTransactionController::class, 'filterOptions'])
@@ -104,6 +106,7 @@ Route::get('/weight-transactions/{id}/print-pos', [WeightTransactionController::
 
 Route::get('/print/invoice/{id}', [PrintController::class, 'printInvoice'])->name('print.invoice');
 Route::get('/print/pos/{id}', [PrintController::class, 'printPOS'])->name('print.pos');
+Route::post('/print/report', [PrintController::class, 'printReport'])->name('print.report');
 
 
 });

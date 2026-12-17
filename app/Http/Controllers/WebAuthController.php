@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Session;
+use Tymon\JWTAuth\Facades\JWTAuth;
 
 class WebAuthController extends Controller
 {
@@ -20,7 +22,7 @@ class WebAuthController extends Controller
             'password' => 'required',
         ]);
 
-        $response = Http::post('http://43.224.116.185:8010/api/v2/a/login', [
+        $response = Http::post('http://43.224.116.185:8011/api/v2/a/login', [
             'email'    => $request->email,
             'password' => $request->password,
         ]);
@@ -38,7 +40,7 @@ class WebAuthController extends Controller
 
                 // Fetch user info
                 $userResponse = Http::withToken($data['token'])
-                    ->get(env('API_URL') . 'http://43.224.116.185:8010/api/v2/get-my-info');
+                    ->get(env('API_URL') . 'http://43.224.116.185:8011/api/v2/get-my-info');
 
                 if ($userResponse->successful()) {
                     $userData = $userResponse->json();
@@ -72,12 +74,38 @@ class WebAuthController extends Controller
         $password = $request->input('password');
 
         // API endpoints (don’t prepend env() to a full URL)
-        $authUrl = 'http://43.224.116.185:8010/api/v2/a/login';
-        $meUrl   = 'http://43.224.116.185:8010/api/v2/get-my-info';
+        $authUrl = 'http://43.224.116.185:8011/api/v2/a/login';
+        $meUrl   = 'http://43.224.116.185:8011/api/v2/get-my-info';
 
         $isEmail    = filter_var($login, FILTER_VALIDATE_EMAIL);
         $firstKey   = $isEmail ? 'email' : 'username';
         $secondKey  = $isEmail ? null : 'email'; // only retry if it looked like username
+
+        if (app()->environment('local')) {
+            $localCredentials = $isEmail
+                ? ['email' => $login, 'password' => $password]
+                : ['username' => $login, 'password' => $password];
+
+            if (Auth::attempt($localCredentials)) {
+                $localUser = Auth::user();
+
+                if ($localUser && (int) $localUser->status === 1 && ! (bool) $localUser->isBanned) {
+                    Session::put('jwt_token', JWTAuth::fromUser($localUser));
+                    Session::put('user', [
+                        'id' => $localUser->getKey(),
+                        'name' => $localUser->name,
+                        'username' => $localUser->username,
+                        'email' => $localUser->email,
+                        'isAdmin' => (bool) $localUser->isAdmin,
+                        'isSuperAdmin' => (bool) $localUser->isSuperAdmin,
+                    ]);
+
+                    return redirect()->route('dashboard');
+                }
+
+                Auth::logout();
+            }
+        }
 
         $tryLogin = function (string $key) use ($authUrl, $login, $password) {
             return Http::post($authUrl, [

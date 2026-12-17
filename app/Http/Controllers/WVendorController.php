@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\WVendorRequest;
 use App\Models\WVendor;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class WVendorController extends Controller
 {
@@ -34,10 +35,10 @@ class WVendorController extends Controller
     public function store(WVendorRequest $request)
     {
         $data = $request->validated();
-        $vendor = WVendor::create($data);
+        DB::transaction(fn () => WVendor::create($data));
 
         return redirect()
-            ->route('w_vendors.show', $vendor->id)
+            ->route('w_vendors.index')
             ->with('success', 'Vendor created successfully.');
     }
 
@@ -59,7 +60,7 @@ class WVendorController extends Controller
         $vendor->update($request->validated());
 
         return redirect()
-            ->route('w_vendors.show', $vendor->id)
+            ->route('w_vendors.index')
             ->with('success', 'Vendor updated successfully.');
     }
 
