@@ -33,7 +33,7 @@ class WeightTransaction extends Model
         'price',
         'amount',
         'discount',
-    'deduction',
+        'deduction',
         'real_net',
         'customer_id',
         'vendor_id',
@@ -47,6 +47,7 @@ class WeightTransaction extends Model
         'others',
         'username',
         'status',
+        'detection'
     ];
 
     /**

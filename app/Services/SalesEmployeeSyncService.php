@@ -8,7 +8,7 @@ class SalesEmployeeSyncService
 {
     public function sync()
     {
-        $apiUrl = 'https://bhrm.pphl.online/api/get-sales-employee-list';
+        $apiUrl = 'https://hrm.peoplesitsolution.com/api/get-sales-employee-list';
         $response = Http::get($apiUrl);
 
         if (!$response->ok()) {

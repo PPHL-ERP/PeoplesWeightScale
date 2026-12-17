@@ -14,9 +14,52 @@ class WVendor extends Model
     protected $guarded = ['id'];
 
     protected $fillable = [
-        'vId', 'vName', 'phone',
+        'vId', 'oldvId', 'vName', 'vNamebangla', 'phone', 'address', 'note',
     ];
     protected $casts = [
         'deleted_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::updating(function (self $vendor): void {
+            if ($vendor->vId !== null && trim((string) $vendor->vId) !== '') {
+                return;
+            }
+
+            $vendorId = $vendor->getKey();
+            $baseId = sprintf('VND-%05d', $vendorId);
+            $generatedId = $baseId;
+            $suffix = 1;
+
+            while (static::withTrashed()
+                ->where('vId', $generatedId)
+                ->where('id', '<>', $vendorId)
+                ->exists()) {
+                $generatedId = $baseId . '-' . $suffix++;
+            }
+
+            $vendor->forceFill(['vId' => $generatedId]);
+        });
+
+        static::created(function (self $vendor): void {
+            if ($vendor->vId !== null && trim((string) $vendor->vId) !== '') {
+                return;
+            }
+
+            $vendorId = $vendor->getKey();
+            $baseId = sprintf('VND-%05d', $vendorId);
+            $generatedId = $baseId;
+            $suffix = 1;
+
+            while (static::withTrashed()
+                ->where('vId', $generatedId)
+                ->where('id', '<>', $vendorId)
+                ->exists()) {
+                $generatedId = $baseId . '-' . $suffix++;
+            }
+
+            $vendor->forceFill(['vId' => $generatedId])->saveQuietly();
+        });
+    }
 }
