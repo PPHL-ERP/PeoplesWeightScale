@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="{{ asset('assets/images/favicon-32x32.png') }}" type="image/png" />
+  <link rel="icon" href="{{ asset('assets/images/pphl-weighhub-icon.png') }}" type="image/png" sizes="96x96">
   <link href="{{ asset('assets/plugins/simplebar/css/simplebar.css') }}" rel="stylesheet" />
   <link href="{{ asset('assets/plugins/perfect-scrollbar/css/perfect-scrollbar.css') }}" rel="stylesheet" />
   <link href="{{ asset('assets/plugins/vectormap/jquery-jvectormap-2.0.2.css') }}" rel="stylesheet" />
@@ -20,11 +20,13 @@
   <link href="{{ asset('assets/css/pace.min.css') }}" rel="stylesheet" />
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
+  <link href="{{ asset('assets/css/dashboard-sidebar.css') }}" rel="stylesheet">
   <title>@yield('title','Dashboard')</title>
   @stack('styles')
+  @include('components.theme-head')
 </head>
 <body>
-  <div class="wrapper d-flex flex-column min-vh-100">
+  <div class="wrapper dashboard-shell d-flex flex-column min-vh-100">
     @include('components.dashboard-header')
     @include('components.dashboard-sidebar')
 
@@ -39,14 +41,19 @@
   <script src="{{ asset('assets/plugins/datatable/js/dataTables.bootstrap5.min.js') }}"></script>
   <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ asset('assets/js/jquery.min.js') }}"></script>
-  <script src="{{ asset('assets/plugins/simplebar/js/simplebar.min.js') }}"></script>
-  <script src="{{ asset('assets/plugins/perfect-scrollbar/js/perfect-scrollbar.js') }}"></script>
-  <script src="{{ asset('assets/js/pace.min.js') }}"></script>
-  <script src="{{ asset('assets/plugins/vectormap/jquery-jvectormap-2.0.2.min.js') }}"></script>
-  <script src="{{ asset('assets/plugins/vectormap/jquery-jvectormap-world-mill-en.js') }}"></script>
-  <script src="{{ asset('assets/plugins/apexcharts-bundle/js/apexcharts.min.js') }}"></script>
-  <script src="{{ asset('assets/js/app.js') }}"></script>
-  <script src="{{ asset('assets/js/index.js') }}"></script>
+  @unless(trim($__env->yieldContent('skip-dashboard-initializers')))
+    <script src="{{ asset('assets/plugins/simplebar/js/simplebar.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/perfect-scrollbar/js/perfect-scrollbar.js') }}"></script>
+    <script src="{{ asset('assets/js/pace.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/vectormap/jquery-jvectormap-2.0.2.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/vectormap/jquery-jvectormap-world-mill-en.js') }}"></script>
+    <script src="{{ asset('assets/plugins/apexcharts-bundle/js/apexcharts.min.js') }}"></script>
+    <script src="{{ asset('assets/js/app.js') }}"></script>
+  @endunless
+  <script src="{{ asset('assets/js/dashboard-sidebar.js') }}"></script>
+  @unless(trim($__env->yieldContent('skip-dashboard-initializers')))
+    <script src="{{ asset('assets/js/index.js') }}"></script>
+  @endunless
   @stack('scripts')
 </body>
 </html>
