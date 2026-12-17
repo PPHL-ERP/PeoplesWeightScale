@@ -22,7 +22,9 @@ class WVendorRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'oldvId' => 'nullable|string|max:255',
             'vName' => 'required|string|max:255',
+            'vNamebangla' => 'nullable|string|max:255',
             'phone' => 'nullable',
             'address' => 'nullable',
             'note' => 'nullable|string|max:500',

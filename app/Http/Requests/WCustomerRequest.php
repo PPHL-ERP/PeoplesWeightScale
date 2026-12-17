@@ -23,6 +23,8 @@ class WCustomerRequest extends FormRequest
     {
         return [
             'cName' => 'required|string|max:255',
+            'oldcId' => 'nullable|string|max:255',
+            'cNameBangla' => 'nullable|string|max:255',
             'phone' => 'nullable',
             'address' => 'nullable',
             'note' => 'nullable|string|max:500',

@@ -22,7 +22,9 @@ class WMaterialRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'oldmId' => 'nullable|string|max:255',
             'mName' => 'required|string|max:255',
+            'mNameBangla' => 'nullable|string|max:255',
             'categoryType' => 'nullable',
             'note' => 'nullable|string|max:500',
         ];
