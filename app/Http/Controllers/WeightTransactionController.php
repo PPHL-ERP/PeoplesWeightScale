@@ -165,6 +165,31 @@ public function datatable(Request $request)
     ]);
 }
 
+public function quickSearch(Request $request)
+{
+    $rows = $this->transactionQuery($request, true)
+        ->orderByDesc('created_at')
+        ->orderByDesc('id')
+        ->limit(8)
+        ->get();
+
+    return response()->json([
+        'data' => $rows->map(function (WeightTransaction $row) {
+            return [
+                'id' => (int) $row->id,
+                'transaction_id' => $row->transaction_id,
+                'customer' => $row->customer_name,
+                'vendor' => $row->vendor_name,
+                'material' => $row->material,
+                'net' => $row->real_net !== null ? (float) $row->real_net : null,
+                'status' => $row->status,
+                'created_at' => $row->created_at ? $row->created_at->format('Y-m-d H:i') : null,
+                'url' => route('weight_transactions.show', $row->id),
+            ];
+        })->values(),
+    ])->header('Cache-Control', 'no-store');
+}
+
 public function printData(Request $request)
 {
     $input = $request->validate([

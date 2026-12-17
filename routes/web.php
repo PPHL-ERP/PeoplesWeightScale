@@ -52,6 +52,8 @@ Route::get('/weight_transactions/print-data', [WeightTransactionController::clas
 
 Route::get('/weight-transactions/filter-options', [WeightTransactionController::class, 'filterOptions'])
     ->name('weight_transactions.filter_options');
+Route::get('/weight-transactions/quick-search', [WeightTransactionController::class, 'quickSearch'])
+    ->name('weight_transactions.quick_search');
 
 // Route::get('/weight-transactions/datatable', [WeightTransactionController::class, 'datatable'])
 //     ->name('weight_transactions.datatable');
