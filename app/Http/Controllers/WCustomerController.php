@@ -5,11 +5,18 @@ namespace App\Http\Controllers;
 use App\Http\Requests\WCustomerRequest;
 use App\Models\WCustomer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class WCustomerController extends Controller
 {
     public function index(Request $request)
     {
+        $pageSizes = [10, 25, 50, 100];
+        $requestedSize = $request->query('per_page');
+        $perPage = in_array($requestedSize, array_map('strval', $pageSizes), true)
+            ? (int) $requestedSize
+            : 25;
+
         $q = WCustomer::query();
 
         if ($s = $request->get('s')) {
@@ -20,10 +27,10 @@ class WCustomerController extends Controller
             });
         }
 
-        $customers = $q->latest()->paginate(12);
+        $customers = $q->latest()->paginate($perPage);
         $customers->appends($request->query());
 
-        return view('w_customers.index', compact('customers'));
+        return view('w_customers.index', compact('customers', 'pageSizes'));
     }
 
     public function create()
@@ -33,10 +40,10 @@ class WCustomerController extends Controller
 
     public function store(WCustomerRequest $request)
     {
-        $customer = WCustomer::create($request->validated());
+        DB::transaction(fn () => WCustomer::create($request->validated()));
 
         return redirect()
-            ->route('w_customers.show', $customer->id)
+            ->route('w_customers.index')
             ->with('success', 'Customer created successfully.');
     }
 
@@ -58,7 +65,7 @@ class WCustomerController extends Controller
         $customer->update($request->validated());
 
         return redirect()
-            ->route('w_customers.show', $customer->id)
+            ->route('w_customers.index')
             ->with('success', 'Customer updated successfully.');
     }
 

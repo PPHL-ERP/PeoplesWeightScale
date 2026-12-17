@@ -10,6 +10,12 @@ class WMaterialController extends Controller
 {
     public function index(Request $request)
     {
+        $pageSizes = [10, 25, 50, 100];
+        $requestedSize = $request->query('per_page');
+        $perPage = in_array($requestedSize, array_map('strval', $pageSizes), true)
+            ? (int) $requestedSize
+            : 25;
+
         $q = WMaterial::query();
 
         if ($s = $request->get('s')) {
@@ -20,10 +26,10 @@ class WMaterialController extends Controller
             });
         }
 
-        $materials = $q->latest()->paginate(12);
+        $materials = $q->latest()->paginate($perPage);
         $materials->appends($request->query());
 
-        return view('w_materials.index', compact('materials'));
+        return view('w_materials.index', compact('materials', 'pageSizes'));
     }
 
     public function create()
@@ -33,10 +39,10 @@ class WMaterialController extends Controller
 
     public function store(WMaterialRequest $request)
     {
-        $material = WMaterial::create($request->validated());
+        WMaterial::create($request->validated());
 
         return redirect()
-            ->route('w_materials.show', $material->id)
+            ->route('w_materials.index')
             ->with('success', 'Material created successfully.');
     }
 
@@ -58,7 +64,7 @@ class WMaterialController extends Controller
         $material->update($request->validated());
 
         return redirect()
-            ->route('w_materials.show', $material->id)
+            ->route('w_materials.index')
             ->with('success', 'Material updated successfully.');
     }
 
