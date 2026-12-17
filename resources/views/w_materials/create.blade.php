@@ -1,26 +1,39 @@
 @extends('layouts.dashboard')
-@section('title','Create Material')
+@section('title', 'Create Material')
 
 @section('content')
-<main class="page-content">
-  <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
-    <div class="breadcrumb-title pe-3">Tables</div>
-    <div class="ps-3">
-      <ol class="breadcrumb mb-0 p-0">
-        <li class="breadcrumb-item"><a href="#"><i class="bx bx-home-alt"></i></a></li>
-        <li class="breadcrumb-item active">Material</li>
-      </ol>
-    </div>
-  </div>
-  <h2 class="mb-3">Create Material</h2>
+<main class="page-content vendor-content">
+  <section class="vendors-page vendor-form-page" aria-labelledby="material-form-title">
+    <nav class="vendors-breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ route('w_materials.index') }}"><i class="bi bi-box-seam" aria-hidden="true"></i> Materials</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <span>Add material</span>
+    </nav>
 
-  <form action="{{ route('w_materials.store') }}" method="POST" class="card card-body">
-    @include('w_materials._form', ['material' => null])
-    <div class="mt-3 d-flex gap-2">
-      <button class="btn btn-primary">Save</button>
-      <a href="{{ route('w_materials.index') }}" class="btn btn-secondary">Cancel</a>
-    </div>
-  </form>
-  </main>
-
+    <form action="{{ route('w_materials.store') }}" method="POST" class="vendor-form-card">
+      <div class="vendor-form-intro">
+        <div class="vendor-form-intro-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></div>
+        <div>
+          <h2 id="material-form-title">Material information</h2>
+          <p>Add material identification and category details below.</p>
+        </div>
+        <div class="vendor-form-intro-actions">
+          <a href="{{ route('w_materials.index') }}" class="vendor-back-button"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to materials</a>
+          <span class="vendor-required-note"><b>*</b> Required field</span>
+        </div>
+      </div>
+      <div class="vendor-form-body">
+        @include('w_materials._form', ['material' => null])
+      </div>
+      <footer class="vendor-form-actions">
+        <a href="{{ route('w_materials.index') }}" class="vendor-cancel-button">Cancel</a>
+        <button type="submit" class="vendor-save-button"><i class="bi bi-check2" aria-hidden="true"></i> Save Material</button>
+      </footer>
+    </form>
+  </section>
+</main>
 @endsection
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/w-vendors.css') }}?v={{ filemtime(public_path('assets/css/w-vendors.css')) }}">
+@endpush

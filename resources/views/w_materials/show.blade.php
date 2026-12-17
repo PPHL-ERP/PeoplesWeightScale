@@ -1,40 +1,46 @@
 @extends('layouts.dashboard')
-@section('title','Material Details')
+@section('title', 'Material Details')
 
 @section('content')
-  @if(session('success'))
-    <div class="alert alert-success">{{ session('success') }}</div>
-  @endif
-<main class="page-content">
-  <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
-    <div class="breadcrumb-title pe-3">Tables</div>
-    <div class="ps-3">
-      <ol class="breadcrumb mb-0 p-0">
-        <li class="breadcrumb-item"><a href="#"><i class="bx bx-home-alt"></i></a></li>
-        <li class="breadcrumb-item active">Material</li>
-      </ol>
-    </div>
-  </div>
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Material Details #{{ $material->id }}</h2>
-    <div class="d-flex gap-2">
-      <a href="{{ route('w_materials.edit',$material->id) }}" class="btn btn-primary">Edit</a>
-      <a href="{{ route('w_materials.index') }}" class="btn btn-secondary">Back to list</a>
-    </div>
-  </div>
+<main class="page-content vendor-content">
+  <section class="vendors-page vendor-form-page vendor-details-page" aria-labelledby="material-details-title">
+    <nav class="vendors-breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ route('w_materials.index') }}"><i class="bi bi-box-seam" aria-hidden="true"></i> Materials</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <span>Material details</span>
+    </nav>
 
-  <div class="card">
-    <div class="card-body">
-      <div class="row g-3">
-        <div class="col-md-3"><strong>Material ID:</strong> {{ $material->mId ?? '—' }}</div>
-        <div class="col-md-3"><strong>Old ID:</strong> {{ $material->oldmId ?? '—' }}</div>
-        <div class="col-md-3"><strong>Name:</strong> {{ $material->mName }}</div>
-        <div class="col-md-3"><strong>Name (Bangla):</strong> {{ $material->mNameBangla ?? '—' }}</div>
+    @if(session('success'))
+      <div class="alert alert-success vendors-alert" role="status">{{ session('success') }}</div>
+    @endif
 
-        <div class="col-md-6"><strong>Category:</strong> {{ $material->categoryType ?? '—' }}</div>
-        <div class="col-md-6"><strong>Note:</strong> {{ $material->note ?? '—' }}</div>
-      </div>
-    </div>
-  </div>
+    <section class="vendor-details-card">
+      <header class="vendor-details-header">
+        <div class="vendor-form-intro-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></div>
+        <div class="vendor-details-heading">
+          <p>Master data · Materials</p>
+          <h1 id="material-details-title">{{ $material->mName }}</h1>
+          <span>Material record <strong>#{{ $material->id }}</strong></span>
+        </div>
+        <div class="vendor-details-actions">
+          <a href="{{ route('w_materials.index') }}" class="vendor-back-button"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to materials</a>
+          <a href="{{ route('w_materials.edit', $material->id) }}" class="vendor-save-button"><i class="bi bi-pencil" aria-hidden="true"></i> Edit material</a>
+        </div>
+      </header>
+
+      <dl class="vendor-details-grid">
+        <div class="vendor-detail-item"><dt>Material ID</dt><dd>{{ $material->mId ?: '—' }}</dd></div>
+        <div class="vendor-detail-item"><dt>Old material ID</dt><dd>{{ $material->oldmId ?: '—' }}</dd></div>
+        <div class="vendor-detail-item"><dt>Name</dt><dd>{{ $material->mName ?: '—' }}</dd></div>
+        <div class="vendor-detail-item"><dt>Name (Bangla)</dt><dd>{{ $material->mNameBangla ?: '—' }}</dd></div>
+        <div class="vendor-detail-item"><dt>Category</dt><dd>{{ $material->categoryType ?: '—' }}</dd></div>
+        <div class="vendor-detail-item vendor-detail-wide"><dt>Note</dt><dd>{{ $material->note ?: '—' }}</dd></div>
+      </dl>
+    </section>
+  </section>
 </main>
 @endsection
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/w-vendors.css') }}?v={{ filemtime(public_path('assets/css/w-vendors.css')) }}">
+@endpush
