@@ -1,34 +1,30 @@
 @csrf
 <div class="row g-3">
-  <div class="col-md-3">
-    <label class="form-label">Customer ID</label>
-    <input type="text" name="cId" class="form-control" value="{{ old('cId', $customer->cId ?? '') }}">
-  </div>
-  <div class="col-md-3">
+  <div class="col-md-4">
     <label class="form-label">Old Customer ID</label>
-    <input type="text" name="oldcId" class="form-control" value="{{ old('oldcId', $customer->oldcId ?? '') }}">
+    <input type="text" name="oldcId" class="form-control" placeholder="Previous customer ID" value="{{ old('oldcId', $customer->oldcId ?? '') }}">
   </div>
-  <div class="col-md-3">
+  <div class="col-md-4">
     <label class="form-label">Name *</label>
-    <input type="text" name="cName" class="form-control" required value="{{ old('cName', $customer->cName ?? '') }}">
+    <input type="text" name="cName" class="form-control" placeholder="Enter customer name" required value="{{ old('cName', $customer->cName ?? '') }}">
   </div>
-  <div class="col-md-3">
+  <div class="col-md-4">
     <label class="form-label">Name (Bangla)</label>
-    <input type="text" name="cNameBangla" class="form-control" value="{{ old('cNameBangla', $customer->cNameBangla ?? '') }}">
+    <input type="text" name="cNameBangla" class="form-control" placeholder="বাংলায় নাম লিখুন" value="{{ old('cNameBangla', $customer->cNameBangla ?? '') }}">
   </div>
 
   <div class="col-md-3">
     <label class="form-label">Phone</label>
-    <input type="text" name="phone" class="form-control" value="{{ old('phone', $customer->phone ?? '') }}">
+    <input type="text" name="phone" class="form-control" placeholder="e.g. 01XXXXXXXXX" value="{{ old('phone', $customer->phone ?? '') }}">
   </div>
   <div class="col-md-9">
     <label class="form-label">Address</label>
-    <input type="text" name="address" class="form-control" value="{{ old('address', $customer->address ?? '') }}">
+    <input type="text" name="address" class="form-control" placeholder="Enter customer address" value="{{ old('address', $customer->address ?? '') }}">
   </div>
 
   <div class="col-md-12">
     <label class="form-label">Note</label>
-    <textarea name="note" rows="3" class="form-control">{{ old('note', $customer->note ?? '') }}</textarea>
+    <textarea name="note" rows="3" class="form-control" placeholder="Add any notes about this customer">{{ old('note', $customer->note ?? '') }}</textarea>
   </div>
 </div>
 
