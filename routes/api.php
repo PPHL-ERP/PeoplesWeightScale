@@ -83,6 +83,11 @@ use App\Http\Controllers\Api\{
 
 };
 use App\Http\Controllers\Api\ImageUploadController;
+use App\Http\Controllers\Api\V1\AuthController as MobileAuthController;
+use App\Http\Controllers\Api\V1\DirectoryController as MobileDirectoryController;
+use App\Http\Controllers\Api\V1\WeightTransactionController as MobileWeightTransactionController;
+use App\Http\Controllers\Api\V1\DashboardController as MobileDashboardController;
+use App\Http\Controllers\Api\V1\PrintController as MobilePrintController;
 use App\Http\Controllers\Api\Chicks\BreedController;
 use App\Http\Controllers\Api\Chicks\ChicksBookingController;
 use App\Http\Controllers\Api\Chicks\ChicksDailyPriceController;
@@ -122,14 +127,59 @@ use App\Services\SalesEmployeeSyncService;
 |
 */
     /////////////////////////////////////Weight Scale Route //////////////
+
+// Stable mobile API entry points. Existing unversioned and v2 routes remain
+// unchanged for current clients while mobile endpoints are added under v1.
+Route::prefix('v1')->group(function () {
+    Route::post('/auth/login', [MobileAuthController::class, 'login'])
+        ->middleware('throttle:5,1');
+
+    Route::middleware('mobile.jwt')->group(function () {
+        Route::get('/auth/me', [MobileAuthController::class, 'me']);
+        Route::post('/auth/logout', [MobileAuthController::class, 'logout']);
+        Route::get('/dashboard', [MobileDashboardController::class, 'index']);
+        Route::get('/weight-transaction-filter-options', [MobileDirectoryController::class, 'filterOptions']);
+        Route::post('/images/upload', [ImageUploadController::class, 'upload']);
+        Route::post('/reports/weight-transactions.pdf', [MobilePrintController::class, 'report']);
+
+        Route::get('/customers', [MobileDirectoryController::class, 'customers']);
+        Route::post('/customers', [MobileDirectoryController::class, 'storeCustomer']);
+        Route::get('/customers/{id}', [MobileDirectoryController::class, 'customer'])->whereNumber('id');
+        Route::put('/customers/{id}', [MobileDirectoryController::class, 'updateCustomer'])->whereNumber('id');
+        Route::delete('/customers/{id}', [MobileDirectoryController::class, 'deleteCustomer'])->whereNumber('id');
+        Route::get('/vendors', [MobileDirectoryController::class, 'vendors']);
+        Route::post('/vendors', [MobileDirectoryController::class, 'storeVendor']);
+        Route::get('/vendors/{id}', [MobileDirectoryController::class, 'vendor'])->whereNumber('id');
+        Route::put('/vendors/{id}', [MobileDirectoryController::class, 'updateVendor'])->whereNumber('id');
+        Route::delete('/vendors/{id}', [MobileDirectoryController::class, 'deleteVendor'])->whereNumber('id');
+        Route::get('/materials', [MobileDirectoryController::class, 'materials']);
+        Route::post('/materials', [MobileDirectoryController::class, 'storeMaterial']);
+        Route::get('/materials/{id}', [MobileDirectoryController::class, 'material'])->whereNumber('id');
+        Route::put('/materials/{id}', [MobileDirectoryController::class, 'updateMaterial'])->whereNumber('id');
+        Route::delete('/materials/{id}', [MobileDirectoryController::class, 'deleteMaterial'])->whereNumber('id');
+
+        Route::get('/weight-transactions', [MobileWeightTransactionController::class, 'index']);
+        Route::get('/weight-table', [MobileWeightTransactionController::class, 'index']);
+        Route::post('/weight-transactions', [MobileWeightTransactionController::class, 'store']);
+        Route::get('/weight-transactions/{id}', [MobileWeightTransactionController::class, 'show'])->whereNumber('id');
+        Route::put('/weight-transactions/{id}', [MobileWeightTransactionController::class, 'update'])->whereNumber('id');
+        Route::patch('/weight-transactions/{id}', [MobileWeightTransactionController::class, 'update'])->whereNumber('id');
+        Route::delete('/weight-transactions/{id}', [MobileWeightTransactionController::class, 'destroy'])->whereNumber('id');
+        Route::get('/weight-transactions/{id}/invoice.pdf', [MobilePrintController::class, 'invoice'])->whereNumber('id');
+        Route::get('/weight-transactions/{id}/receipt', [MobilePrintController::class, 'receipt'])->whereNumber('id');
+    });
+});
+
 // 📝 Create (store)
 Route::post('/storeweight-transactions', [WeightTransactionController::class, 'store']);
 
 // Image upload from camera (one POST per camera)
-Route::post('/v1/images/upload', [ImageUploadController::class, 'upload']);
+Route::post('/v2/images/upload', [ImageUploadController::class, 'upload']);
 
 // 📋 Read all (index)
 Route::get('/getweight-transactions', [WeightTransactionController::class, 'index']);
+Route::get('/getweight-transactions-burimari', [WeightTransactionController::class, 'indexBurimari']);
+Route::get('/getweight-transactions-thk', [WeightTransactionController::class, 'indexthk']);
 
 // 🔍 Read one (show)
 Route::get('/weight-transactions/{id}', [WeightTransactionController::class, 'show']);
@@ -144,6 +194,8 @@ Route::apiResource('w-material',WMaterialController::class);
 Route::apiResource('w-vendor',WVendorController::class);
 Route::get('/dealer-view-all', [AllViewController::class, 'dealerAllView']);
 Route::get('/sector-view-all', [AllViewController::class, 'sectorAllView']);
+Route::get('/sector-view-all-burimari', [AllViewController::class, 'sectorAllViewburimari']);
+Route::get('/sector-view-all-thk', [AllViewController::class, 'sectorAllViewthk']);
 Route::get('/productType', [AllViewController::class, 'productType']);
 
 
