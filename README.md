@@ -81,8 +81,17 @@ value is picked up.
 docker compose exec -T app php artisan test
 ```
 
+## Quick Access
+
+Every dashboard page includes a right-side Quick Access drawer with shortcuts
+to the main weighbridge tasks (dashboard, weight table, transactions, new
+weighing, customers, vendors, materials, pending) and a Weight Search panel
+that searches transactions by text, customer or material. See
+[docs/QUICK_ACCESS.md](docs/QUICK_ACCESS.md).
+
 ## Documentation
 
 - [docs/mobile-api-v1.md](docs/mobile-api-v1.md) - mobile API contract
 - [docs/LOCAL_DOCKER.md](docs/LOCAL_DOCKER.md) - local Docker stack, restore, troubleshooting
+- [docs/QUICK_ACCESS.md](docs/QUICK_ACCESS.md) - dashboard Quick Access drawer and search endpoint
 - [docs/UPGRADE_LARAVEL_13.md](docs/UPGRADE_LARAVEL_13.md) - Laravel 13 / PHP 8.5 upgrade notes
