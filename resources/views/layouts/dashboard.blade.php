@@ -21,6 +21,7 @@
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
   <link href="{{ asset('assets/css/dashboard-sidebar.css') }}" rel="stylesheet">
+  <link href="{{ asset('assets/css/quick-access.css') }}?v={{ filemtime(public_path('assets/css/quick-access.css')) }}" rel="stylesheet">
   <title>@yield('title','Dashboard')</title>
   @stack('styles')
   @include('components.theme-head')
@@ -29,6 +30,7 @@
   <div class="wrapper dashboard-shell d-flex flex-column min-vh-100">
     @include('components.dashboard-header')
     @include('components.dashboard-sidebar')
+    @include('components.quick-access')
 
 
         @yield('content')
