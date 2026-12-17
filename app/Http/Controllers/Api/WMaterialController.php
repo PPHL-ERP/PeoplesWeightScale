@@ -24,12 +24,7 @@ class WMaterialController extends Controller
 
     public function store(WMaterialRequest $request)
     {
-        $w_m = WMaterial::create([
-            'mId' => $request->mId,
-            'mName' => $request->mName,
-            'categoryType' => $request->categoryType,
-            'note' => $request->note,
-        ]);
+        $w_m = WMaterial::create($request->validated());
         return response()->json([
             'message' => 'W M created successfully',
             'data' => new WMaterialResource($w_m),
@@ -51,12 +46,7 @@ class WMaterialController extends Controller
     {
         $w_m = WMaterial::find($id);
 
-        $w_m->update([
-            //'mId' => $request->mId,
-            'mName' => $request->mName,
-            'categoryType' => $request->categoryType,
-            'note' => $request->note,
-        ]);
+        $w_m->update($request->validated());
 
         return response()->json([
             'message' => 'W V updated successfully',

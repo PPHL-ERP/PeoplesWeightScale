@@ -7,6 +7,7 @@ use App\Http\Requests\WVendorRequest;
 use App\Http\Resources\WVendorResource;
 use App\Models\WVendor;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class WVendorController extends Controller
 {
@@ -23,13 +24,7 @@ class WVendorController extends Controller
 
     public function store(WVendorRequest $request)
     {
-        $w_V = WVendor::create([
-            'vId' => $request->vId,
-            'vName' => $request->vName,
-            'phone' => $request->phone,
-            'address' => $request->address,
-            'note' => $request->note,
-        ]);
+        $w_V = DB::transaction(fn () => WVendor::create($request->validated()));
         return response()->json([
             'message' => 'W V created successfully',
             'data' => new WVendorResource($w_V),
@@ -50,13 +45,7 @@ class WVendorController extends Controller
     {
         $w_v = WVendor::find($id);
 
-        $w_v->update([
-            //'vId' => $request->vId,
-            'vName' => $request->vName,
-            'phone' => $request->phone,
-            'address' => $request->address,
-            'note' => $request->note,
-        ]);
+        $w_v->update($request->validated());
 
         return response()->json([
             'message' => 'W V updated successfully',
