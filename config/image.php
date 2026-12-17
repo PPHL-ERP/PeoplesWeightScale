@@ -4,17 +4,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Image Driver
+    | Application Image Upload Settings
     |--------------------------------------------------------------------------
     |
-    | Intervention Image supports "GD Library" and "Imagick" to process images
-    | internally. You may choose one of them according to your PHP
-    | configuration. By default PHP's "GD Library" implementation is used.
-    |
-    | Supported: "gd", "imagick"
+    | Camera ingest settings. The Intervention Image driver configuration
+    | lives in config/intervention-image.php.
     |
     */
 
-    'driver' => 'gd'
+    'convert_to_webp' => env('IMAGE_CONVERT_TO_WEBP', false),
+
+    'max_bytes' => (int) env('IMAGE_MAX_BYTES', 5 * 1024 * 1024),
 
 ];

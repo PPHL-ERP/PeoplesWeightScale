@@ -6,7 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\Laravel\Facades\Image;
 
 trait UploadAble
 {
@@ -21,7 +21,7 @@ trait UploadAble
         if (!File::exists(public_path($folder))) {
             File::makeDirectory(public_path($folder), 0777, true);
         }
-        Image::make($file)->resize($width, $height)->save(public_path($folder . $generateNameWithExt)); //resizing image
+        Image::decode($file)->resize($width, $height)->save(public_path($folder . $generateNameWithExt)); //resizing image
         return $generateNameWithExt;
     }
 

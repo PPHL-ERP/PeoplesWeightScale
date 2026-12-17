@@ -3,7 +3,8 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\Format;
+use Intervention\Image\Laravel\Facades\Image;
 use Carbon\Carbon;
 
 class ImageStorageService
@@ -42,8 +43,8 @@ class ImageStorageService
 
         try {
             if ($convertToWebp) {
-                $img = Image::make($bytes);
-                $contents = (string) $img->encode('webp', 80);
+                $img = Image::decode($bytes);
+                $contents = (string) $img->encodeUsingFormat(Format::WEBP, quality: 80);
                 $contentTypeSaved = 'image/webp';
                 // adjust filename for webp if converting
                 $fileName = preg_replace('/\.png$/', '.webp', $fileName);
