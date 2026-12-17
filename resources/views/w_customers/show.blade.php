@@ -1,42 +1,47 @@
 @extends('layouts.dashboard')
-@section('title','Customer Details')
+@section('title', 'Customer Details')
 
 @section('content')
-  @if(session('success'))
-    <div class="alert alert-success">{{ session('success') }}</div>
-  @endif
-<main class="page-content">
-  <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
-    <div class="breadcrumb-title pe-3">Tables</div>
-    <div class="ps-3">
-      <ol class="breadcrumb mb-0 p-0">
-        <li class="breadcrumb-item"><a href="#"><i class="bx bx-home-alt"></i></a></li>
-        <li class="breadcrumb-item active">Customer Details</li>
-      </ol>
-    </div>
-  </div>
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Customer Details #{{ $customer->id }}</h2>
-    <div class="d-flex gap-2">
-      <a href="{{ route('w_customers.edit',$customer->id) }}" class="btn btn-primary">Edit</a>
-      <a href="{{ route('w_customers.index') }}" class="btn btn-secondary">Back to list</a>
-    </div>
-  </div>
+<main class="page-content vendor-content">
+  <section class="vendors-page vendor-form-page vendor-details-page" aria-labelledby="customer-details-title">
+    <nav class="vendors-breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ route('w_customers.index') }}"><i class="bi bi-people" aria-hidden="true"></i> Customers</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <span>Customer details</span>
+    </nav>
 
-  <div class="card">
-    <div class="card-body">
-      <div class="row g-3">
-        <div class="col-md-3"><strong>Customer ID:</strong> {{ $customer->cId ?? '—' }}</div>
-        <div class="col-md-3"><strong>Old ID:</strong> {{ $customer->oldcId ?? '—' }}</div>
-        <div class="col-md-3"><strong>Name:</strong> {{ $customer->cName }}</div>
-        <div class="col-md-3"><strong>Name (Bangla):</strong> {{ $customer->cNameBangla ?? '—' }}</div>
+    @if(session('success'))
+      <div class="alert alert-success vendors-alert" role="status">{{ session('success') }}</div>
+    @endif
 
-        <div class="col-md-3"><strong>Phone:</strong> {{ $customer->phone ?? '—' }}</div>
-        <div class="col-md-9"><strong>Address:</strong> {{ $customer->address ?? '—' }}</div>
+    <section class="vendor-details-card">
+      <header class="vendor-details-header">
+        <div class="vendor-form-intro-icon"><i class="bi bi-people" aria-hidden="true"></i></div>
+        <div class="vendor-details-heading">
+          <p>Master data · Customers</p>
+          <h1 id="customer-details-title">{{ $customer->cName }}</h1>
+          <span>Customer record <strong>#{{ $customer->id }}</strong></span>
+        </div>
+        <div class="vendor-details-actions">
+          <a href="{{ route('w_customers.index') }}" class="vendor-back-button"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to customers</a>
+          <a href="{{ route('w_customers.edit', $customer->id) }}" class="vendor-save-button"><i class="bi bi-pencil" aria-hidden="true"></i> Edit customer</a>
+        </div>
+      </header>
 
-        <div class="col-md-12"><strong>Note:</strong><br>{{ $customer->note ?? '—' }}</div>
-      </div>
-    </div>
-  </div>
+      <dl class="vendor-details-grid">
+        <div class="vendor-detail-item"><dt>Customer ID</dt><dd>{{ $customer->cId ?: '—' }}</dd></div>
+        <div class="vendor-detail-item"><dt>Old customer ID</dt><dd>{{ $customer->oldcId ?: '—' }}</dd></div>
+        <div class="vendor-detail-item"><dt>Name</dt><dd>{{ $customer->cName ?: '—' }}</dd></div>
+        <div class="vendor-detail-item"><dt>Name (Bangla)</dt><dd>{{ $customer->cNameBangla ?: '—' }}</dd></div>
+        <div class="vendor-detail-item"><dt>Phone</dt><dd>{{ $customer->phone ?: '—' }}</dd></div>
+        <div class="vendor-detail-item vendor-detail-wide"><dt>Address</dt><dd>{{ $customer->address ?: '—' }}</dd></div>
+        <div class="vendor-detail-item vendor-detail-wide"><dt>Note</dt><dd>{{ $customer->note ?: '—' }}</dd></div>
+      </dl>
+    </section>
+  </section>
 </main>
 @endsection
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/w-vendors.css') }}?v={{ filemtime(public_path('assets/css/w-vendors.css')) }}">
+@endpush
