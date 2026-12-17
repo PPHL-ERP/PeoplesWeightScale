@@ -17,7 +17,9 @@ class WVendorResource extends JsonResource
         return [
             'id'   => $this->id,
             'vId' => $this->vId,
+            'oldvId' => $this->oldvId,
             'vName' => $this->vName,
+            'vNamebangla' => $this->vNamebangla,
             'phone' => $this->phone,
             'address' => $this->address,
             'note' => $this->note,

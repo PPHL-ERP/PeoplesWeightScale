@@ -17,7 +17,9 @@ class WMaterialResource extends JsonResource
         return [
             'id'   => $this->id,
             'mId' => $this->mId,
+            'oldmId' => $this->oldmId,
             'mName' => $this->mName,
+            'mNameBangla' => $this->mNameBangla,
             'categoryType' => $this->categoryType,
             'note' => $this->note,
         ];

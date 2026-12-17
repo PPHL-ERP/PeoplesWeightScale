@@ -17,7 +17,9 @@ class WCustomerResource extends JsonResource
         return [
             'id'   => $this->id,
             'cId' => $this->cId,
+            'oldcId' => $this->oldcId,
             'cName' => $this->cName,
+            'cNameBangla' => $this->cNameBangla,
             'phone' => $this->phone,
             'address' => $this->address,
             'note' => $this->note,
