@@ -7,6 +7,7 @@ use App\Http\Requests\WCustomerRequest;
 use App\Http\Resources\WCustomerResource;
 use App\Models\WCustomer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class WCustomerController extends Controller
 {
@@ -24,13 +25,14 @@ class WCustomerController extends Controller
 
     public function store(WCustomerRequest $request)
     {
-        $w_c = WCustomer::create([
-            'cId' => $request->cId,
-            'cName' => $request->cName,
-            'phone' => $request->phone,
-            'address' => $request->address,
-            'note' => $request->note,
-        ]);
+        $w_c = DB::transaction(fn () => WCustomer::create($request->safe()->only([
+            'oldcId',
+            'cName',
+            'cNameBangla',
+            'phone',
+            'address',
+            'note',
+        ])));
         return response()->json([
             'message' => 'W C created successfully',
             'data' => new WCustomerResource($w_c),
@@ -53,8 +55,9 @@ class WCustomerController extends Controller
         $w_c = WCustomer::find($id);
 
         $w_c->update([
-            // 'cId' => $request->cId,
+            'oldcId' => $request->oldcId,
             'cName' => $request->cName,
+            'cNameBangla' => $request->cNameBangla,
             'phone' => $request->phone,
             'address' => $request->address,
             'note' => $request->note,

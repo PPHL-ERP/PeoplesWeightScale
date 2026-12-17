@@ -5,8 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UploadImageRequest;
 use App\Models\TransactionImage;
+use App\Models\UserManagesSectors;
+use App\Models\WeightTransaction;
 use App\Services\ImageStorageService;
-use App\Services\SectorModelResolver;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\JsonResponse;
@@ -15,43 +16,18 @@ use Illuminate\Support\Str;
 class ImageUploadController extends Controller
 {
     protected ImageStorageService $storageService;
-    protected SectorModelResolver $sectorResolver;
 
-    public function __construct(ImageStorageService $storageService, SectorModelResolver $sectorResolver)
+    public function __construct(ImageStorageService $storageService)
     {
         $this->storageService = $storageService;
-        $this->sectorResolver = $sectorResolver;
     }
 
-    /**
-     * Get the appropriate TransactionImage model class based on sector.
-     * 
-     * @param int|null $sectorId
-     * @return string Model class name
-     */
-    private function getImageModelClass(?int $sectorId): string
-    {
-        if ($sectorId) {
-            try {
-                return $this->sectorResolver->getModelClass(
-                    TransactionImage::class,
-                    $sectorId
-                );
-            } catch (\Exception $e) {
-                Log::warning('ImageUpload: sector model resolution failed, using base model', [
-                    'error' => $e->getMessage(),
-                    'sector_id' => $sectorId,
-                ]);
-            }
-        }
-        
-        // Fallback to base model
-        return TransactionImage::class;
-    }
+
 
     public function uploadold(UploadImageRequest $request): JsonResponse
     {
     $data = $request->validated();
+
     $weighingId = $data['weighing_id'] ?? null;
     $mode = $data['mode'] ?? null;
 
@@ -113,7 +89,7 @@ class ImageUploadController extends Controller
 
         // Determine which model to use based on sector
         $sectorId = $data['sector_id'] ?? null;
-        $imageModelClass = $this->getImageModelClass($sectorId);
+        $imageModelClass = TransactionImage::class;
 
         // idempotency/deduplication: prefer (weighing_id, checksum) uniqueness if weighing_id supplied
         if ($weighingId) {
@@ -158,8 +134,8 @@ class ImageUploadController extends Controller
             'content_type' => $meta['content_type'],
             'size_bytes' => $meta['size'],
             'checksum_sha256' => $meta['checksum'] ?? $checksum,
-            'ingest_status' => 'stored',
-            'isSynced' => $data['isSynced'] ?? false,
+            'ingest_status' => 'stored'
+            // 'isSynced' => $data['isSynced'] ?? false,
         ]);
 
         $url = Storage::disk('public')->url($meta['path']);
@@ -203,6 +179,45 @@ class ImageUploadController extends Controller
     try {
     $data = $request->validated();
 
+        // Mobile uploads must be attached to an existing transaction and its
+        // assigned sector. The legacy scale-upload route remains compatible.
+        if ($user = $request->user()) {
+            $transaction = !empty($data['weighing_id'])
+                ? WeightTransaction::query()->find($data['weighing_id'])
+                : (!empty($data['transaction_id'])
+                    ? WeightTransaction::query()->where('transaction_id', $data['transaction_id'])->first()
+                    : null);
+
+            if (!$transaction) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Attach the photo to an existing weight transaction.',
+                ], 422);
+            }
+
+            if (!empty($data['sector_id']) && (int) $data['sector_id'] !== (int) $transaction->sector_id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'The image sector must match the transaction sector.',
+                ], 422);
+            }
+
+            $isAdmin = (bool) $user->isAdmin || (bool) $user->isSuperAdmin;
+            if (!$isAdmin && !UserManagesSectors::query()
+                ->where('userId', $user->getKey())
+                ->where('sectorId', $transaction->sector_id)
+                ->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You are not allowed to upload images for this sector.',
+                ], 403);
+            }
+
+            $data['weighing_id'] = $transaction->id;
+            $data['transaction_id'] = $transaction->transaction_id;
+            $data['sector_id'] = $transaction->sector_id;
+        }
+
         // parse captured datetime
         if (!empty($data['capture_datetime'])) {
             $capturedAt = Carbon::parse($data['capture_datetime']);
@@ -216,7 +231,7 @@ class ImageUploadController extends Controller
             'captured_at_iso' => $capturedAt->toIso8601String(),
         ]);
 
-        $transactionId = $data['transaction_id'];
+        $transactionId = $data['transaction_id'] ?? null;
         $weighingId = $data['weighing_id'] ?? null;
         $mode = $data['mode'] ?? null;
         $cameraNo = $data['camera_no'];
@@ -293,14 +308,7 @@ class ImageUploadController extends Controller
             'checksum_sha256_prefix' => substr($checksum, 0, 12),
         ]);
 
-        // Determine which model to use based on sector
-        $imageModelClass = $this->getImageModelClass($sectorId);
-        if ($imageModelClass !== TransactionImage::class) {
-            $logger->debug('upload.using_sector_model', $baseCtx + [
-                'model' => $imageModelClass,
-                'sector_id' => $sectorId,
-            ]);
-        }
+        $imageModelClass = TransactionImage::class;
 
         // idempotency: check existing by txn+cam+time
         // Primary dedup by (weighing_id, checksum)
@@ -359,23 +367,9 @@ class ImageUploadController extends Controller
 
         // determine association state: link to weighing if exists, else store pending
         $weighingExists = false;
-        if ($weighingId) {
-            // check existence of weighing record (use WeightTransaction model or sector-specific variant)
+       if ($weighingId) {
             try {
-                if ($sectorId) {
-                    try {
-                        $wtModelClass = $this->sectorResolver->getModelClass(
-                            \App\Models\WeightTransaction::class,
-                            $sectorId
-                        );
-                        $weighingExists = (bool) $wtModelClass::find($weighingId);
-                    } catch (\Exception $e) {
-                        // Fallback to base model
-                        $weighingExists = (bool) \App\Models\WeightTransaction::find($weighingId);
-                    }
-                } else {
-                    $weighingExists = (bool) \App\Models\WeightTransaction::find($weighingId);
-                }
+                $weighingExists = (bool) WeightTransaction::find($weighingId);
             } catch (\Throwable $e) {
                 $weighingExists = false;
             }
