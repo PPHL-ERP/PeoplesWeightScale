@@ -1,0 +1,40 @@
+services:
+  app:
+    build: .
+    container_name: pphl-scale-app
+    working_dir: /app
+    volumes:
+      - ./:/app
+    ports:
+      - "8034:8000"
+    env_file:
+      - .env
+    environment:
+      DB_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - "if [ ! -f vendor/autoload.php ]; then composer install --no-interaction --prefer-dist; fi; php artisan serve --host=0.0.0.0 --port=8000"
+
+  db:
+    image: postgres:16-alpine
+    container_name: pphl-scale-db
+    environment:
+      POSTGRES_DB: pphl_scale
+      POSTGRES_USER: pphl
+      POSTGRES_PASSWORD: pphl_local_secret
+    ports:
+      - "5444:5432"
+    volumes:
+      - pphl_scale_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pphl -d pphl_scale"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pphl_scale_db:
